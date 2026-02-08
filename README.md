@@ -12,9 +12,6 @@
 ![游戏截图-中文](./docs/screenshot-cn.png)
 *中文界面预览 / Chinese Interface Preview*
 
-### 英文截图 / English Screenshot
-![游戏截图-英文](./docs/screenshot-en.png)
-*英文界面预览 / English Interface Preview*
 
 ---
 
