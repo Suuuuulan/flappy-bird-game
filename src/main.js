@@ -11,6 +11,9 @@ const responsiveManager = new ResponsiveManager();
 // 获取初始游戏尺寸
 const dimensions = responsiveManager.calculateDimensions();
 
+// 获取设备像素比
+const devicePixelRatio = window.devicePixelRatio || 1;
+
 // Phaser 游戏配置
 const config = {
   type: Phaser.AUTO,
@@ -22,7 +25,8 @@ const config = {
     mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: dimensions.width,
-    height: dimensions.height
+    height: dimensions.height,
+    resolution: devicePixelRatio  // 关键：设置分辨率为设备像素比
   },
   physics: {
     default: 'arcade',
@@ -34,7 +38,7 @@ const config = {
   scene: [BootScene, MenuScene, GameScene, GameOverScene],
   pixelArt: false,
   antialias: true,
-  roundPixels: false,
+  roundPixels: true,  // 改为 true 以避免子像素渲染问题
   fps: {
     target: 60,
     forceSetTimeOut: false
@@ -53,6 +57,11 @@ responsiveManager.onResize((newDimensions) => {
   // 更新游戏尺寸
   game.scale.resize(newDimensions.width, newDimensions.height);
   
+  // 更新分辨率（设备旋转或缩放时可能需要）
+  if (game.scale.resolution !== newDimensions.devicePixelRatio) {
+    game.scale.resolution = newDimensions.devicePixelRatio;
+  }
+  
   // 触发场景中的 resize 事件
   const activeScenes = game.scene.getScenes(true);
   activeScenes.forEach(scene => {
@@ -60,6 +69,8 @@ responsiveManager.onResize((newDimensions) => {
       scene.events.emit('resize', newDimensions);
     }
   });
+  
+  console.log('🔄 Resized to:', newDimensions.width, 'x', newDimensions.height, 'DPR:', newDimensions.devicePixelRatio);
 });
 
 // 防止移动端的默认触摸行为
@@ -81,6 +92,11 @@ window.addEventListener('orientationchange', () => {
   setTimeout(() => {
     const newDimensions = responsiveManager.calculateDimensions();
     game.scale.resize(newDimensions.width, newDimensions.height);
+    // 更新分辨率
+    if (game.scale.resolution !== newDimensions.devicePixelRatio) {
+      game.scale.resolution = newDimensions.devicePixelRatio;
+    }
+    console.log('🔄 Orientation changed, new size:', newDimensions.width, 'x', newDimensions.height);
   }, 300);
 });
 
@@ -101,3 +117,4 @@ window.game = game;
 console.log('🎮 Flappy Bird Game Initialized!');
 console.log('📱 Device Type:', dimensions.deviceType);
 console.log('📐 Screen Size:', dimensions.width, 'x', dimensions.height);
+console.log('🔍 Device Pixel Ratio:', devicePixelRatio, '(Canvas 内部分辨率:', dimensions.width * devicePixelRatio, 'x', dimensions.height * devicePixelRatio, ')');

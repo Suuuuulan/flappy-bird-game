@@ -25,6 +25,8 @@ export class ResponsiveManager {
 
   // 计算游戏画布尺寸
   calculateDimensions() {
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    // 使用 CSS 像素计算比例，但 Canvas 内部将使用物理像素
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
     const windowRatio = windowWidth / windowHeight;
@@ -69,7 +71,8 @@ export class ResponsiveManager {
       scaleY: scaleY,
       isLandscape: windowRatio > 1,
       deviceType: ResponsiveManager.getDeviceType(),
-      isTouch: ResponsiveManager.isTouchDevice()
+      isTouch: ResponsiveManager.isTouchDevice(),
+      devicePixelRatio: devicePixelRatio  // 添加设备像素比信息
     };
   }
 
